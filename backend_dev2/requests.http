@@ -1,0 +1,67 @@
+# Démo avec l'extension VS Code "REST Client".
+# Le cookie httpOnly posé par /auth/login est conservé automatiquement
+# et renvoyé sur les requêtes suivantes.
+
+@baseUrl = http://localhost:8000
+
+### 1. Inscription d'un organisateur
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "alice@eventhub.dev",
+  "password": "secret123",
+  "firstname": "Alice",
+  "lastname": "Martin",
+  "role": "organizer"
+}
+
+### 2. Connexion (regarder le header Set-Cookie : HttpOnly)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@eventhub.dev",
+  "password": "secret123"
+}
+
+### 3. Qui suis-je ?
+GET {{baseUrl}}/auth/me
+
+### 4. Créer un événement (route protégée : organizer ou admin)
+POST {{baseUrl}}/events
+Content-Type: application/json
+
+{
+  "title": "Meetup TypeScript",
+  "description": "Soirée de talks autour de TypeScript",
+  "startDate": "2027-03-15T18:30:00.000Z",
+  "venueId": "venue-1",
+  "capacity": 50,
+  "price": 10,
+  "categoryId": "tech"
+}
+
+### 5. Inscription d'un participant (pour tester le 403 : se connecter avec, puis rejouer la 4)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "bob@eventhub.dev",
+  "password": "secret123",
+  "firstname": "Bob",
+  "lastname": "Durand",
+  "role": "participant"
+}
+
+### 6. Connexion du participant
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "bob@eventhub.dev",
+  "password": "secret123"
+}
+
+### 7. Déconnexion
+POST {{baseUrl}}/auth/logout
